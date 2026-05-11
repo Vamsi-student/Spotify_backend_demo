@@ -11,6 +11,7 @@ const musicRoutes = require('./routes/music.routes');
 const playlistRoutes = require('./routes/playlist.routes');
 const likeRoutes = require('./routes/like.routes');
 const userRoutes = require('./routes/user.routes');
+const healthRoutes = require('./routes/health.routes');
 const { generalLimiter } = require('./middlewares/rateLimiter.middleware');
 const { sanitizeInput } = require('./middlewares/sanitize.middleware');
 const { errorHandler, notFoundHandler } = require('./middlewares/error.middleware');
@@ -30,6 +31,7 @@ app.use('/api/music', musicRoutes);
 app.use('/api/playlist', playlistRoutes);
 app.use('/api/like', likeRoutes);
 app.use('/api/user', userRoutes);
+app.use(healthRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
