@@ -14,7 +14,11 @@ async function registerUser(req, res) {
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = await usermodel.create({ username, email, password: hashedPassword, role });
     const token =jwt.sign({ userId: newUser._id, role: newUser.role }, process.env.JWT_SECRET_KEY);
-    res.cookie('token', token, { httpOnly: true }).status(201).json({ message: 'User registered successfully', token });
+    res.cookie('token', token, { 
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 7 * 24 * 60 * 60 * 1000 
+    }).status(201).json({ message: 'User registered successfully', token });
 }
 
 async function loginUser(req, res) {
@@ -28,8 +32,20 @@ async function loginUser(req, res) {
         return res.status(401).json({ message: 'Invalid password' });
     }
     const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET_KEY);
-    res.cookie('token', token, { httpOnly: true }).json({ message: 'Login successful', token });
+    res.cookie('token', token, { 
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        maxAge: 7 * 24 * 60 * 60 * 1000 
+    }).json({ message: 'Login successful', token });
+}
+
+async function logoutUser(req, res) {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production'
+    });
+    res.status(200).json({ message: 'Logged out successfully' });
 }
 
 
-module.exports = { registerUser, loginUser };
+module.exports = { registerUser, loginUser, logoutUser };
